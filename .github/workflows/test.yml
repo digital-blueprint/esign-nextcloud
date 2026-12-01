@@ -1,0 +1,164 @@
+name: 🧪 Test
+
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches-ignore:
+      - release
+    tags-ignore:
+      - "*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-tests:
+    name: 🔢 Validate release tooling
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests/release
+          python3 scripts/check-release.py --allow-unreleased
+
+  php:
+    name: 🐘 PHP ${{ matrix.php-versions }} lint and unit tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-versions: ["8.3", "8.4"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: 🐘 Set up php${{ matrix.php-versions }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-versions }}
+          tools: composer
+          coverage: none
+      - name: 📦 Install dependencies
+        run: composer install --no-interaction --no-progress
+      - name: 🔍 Lint
+        run: composer run lint
+      - name: 🧪 Unit tests
+        run: composer run test
+
+  frontend:
+    name: 📦 Frontend lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true
+          cache: "npm"
+      - name: 📦 Install dependencies
+        run: npm ci
+      - name: 🔍 Lint
+        run: npm run check
+      - name: 🌍 Check translations
+        run: node scripts/l10n.mjs --check
+      - name: 🏗️ Build
+        run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: frontend-${{ github.sha }}
+          path: js
+          if-no-files-found: error
+          retention-days: 3
+
+  nextcloud:
+    name: ☁️ Nextcloud ${{ matrix.nextcloud-versions }} php${{ matrix.php-versions }}
+    needs: frontend
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nextcloud-versions: stable32
+            php-versions: "8.3"
+          - nextcloud-versions: stable33
+            php-versions: "8.3"
+          - nextcloud-versions: stable34
+            php-versions: "8.4"
+          - nextcloud-versions: stable35
+            php-versions: "8.4"
+          - nextcloud-versions: master
+            php-versions: "8.4"
+    steps:
+      - name: 🐘 Set up php${{ matrix.php-versions }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-versions }}
+          extensions: ctype,curl,dom,gd,iconv,intl,json,mbstring,openssl,posix,sqlite,xml,zip,gmp
+          coverage: none
+      - name: 📥 Checkout Nextcloud
+        run: git clone https://github.com/nextcloud/server.git --recursive --depth 1 -b ${{ matrix.nextcloud-versions }} nextcloud
+      - name: ⚙️ Install Nextcloud
+        run: php -f nextcloud/occ maintenance:install --database-name oc_autotest --database-user oc_autotest --admin-user admin --admin-pass admin --database sqlite --database-pass=''
+      - name: 📦 Checkout esign
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: nextcloud/apps/esign
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: frontend-${{ github.sha }}
+          path: nextcloud/apps/esign/js
+      - name: ✅ Enable app
+        working-directory: nextcloud
+        run: |
+          if [[ "${{ matrix.nextcloud-versions }}" == "master" ]]; then
+            php occ app:enable --force esign
+          else
+            php occ app:enable esign
+          fi
+          php occ config:app:set esign entry_point_url --value=https://api.example.com
+          php occ config:app:set esign keycloak_url --value=https://auth.example.com/auth
+          php occ config:app:set esign keycloak_realm --value=realm
+          php occ config:app:set esign keycloak_client_id --value=client
+      - name: 🚦 Test endpoints
+        working-directory: nextcloud
+        run: |
+          php -S localhost:8080 > /dev/null 2>&1 &
+          sleep 2
+          base=http://localhost:8080/index.php/apps/esign
+
+          echo "App page with CSP for the configured services"
+          curl -fsS -D headers.txt -o page.html -u admin:admin "$base/"
+          grep -i '^content-security-policy:.*connect-src[^;]*https://api.example.com' headers.txt
+          grep -i '^content-security-policy:.*frame-src[^;]*https://auth.example.com' headers.txt
+          grep -i '^content-security-policy:.*worker-src[^;]*blob:' headers.txt
+          grep -q 'esign-main.mjs' page.html
+          grep -q '<dbp-esign-nextcloud-shell' page.html
+
+          echo "Deep links to activities"
+          curl -fsS -o /dev/null -u admin:admin "$base/qualified-pdf-upload"
+
+          echo "Frontend assets"
+          curl -fsS -o /dev/null http://localhost:8080/apps/esign/js/esign-main.mjs
+          curl -fsS -o /dev/null http://localhost:8080/apps/esign/js/silent-check-sso.html
+
+          # Requests with the OCS-APIRequest header and without session cookie don't need a CSRF token
+          echo "Admin settings validation"
+          status=$(curl -s -o /dev/null -w '%{http_code}' -u admin:admin -X PUT -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' \
+            -d '{"entryPointUrl": "not a url"}' "$base/admin")
+          test "$status" = "400"
+          curl -fsS -u admin:admin -X PUT -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' \
+            -d '{"entryPointUrl": "https://api2.example.com/", "keycloakUrl": "https://auth.example.com/auth", "keycloakRealm": "realm", "keycloakClientId": "client", "frameOrigins": ["https://service.a-trust.at"], "enableAnnotations": true, "hiddenActivities": []}' \
+            "$base/admin" | grep -q 'api2.example.com'
+
+          echo "Admin settings are not accessible for normal users"
+          OC_PASS=Esign-Test-Pass-1 php occ user:add --password-from-env alice
+          status=$(curl -s -o /dev/null -w '%{http_code}' -u alice:Esign-Test-Pass-1 -X PUT -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' \
+            -d '{}' "$base/admin")
+          test "$status" = "403"

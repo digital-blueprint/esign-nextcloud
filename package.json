@@ -1,0 +1,50 @@
+{
+    "name": "@digital-blueprint/esign-nextcloud",
+    "version": "0.0.0",
+    "description": "Nextcloud app embedding the activities of the digital blueprint eSign application",
+    "private": true,
+    "type": "module",
+    "license": "AGPL-3.0-or-later",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/digital-blueprint/esign-nextcloud.git"
+    },
+    "engines": {
+        "node": ">=24.15.0"
+    },
+    "dependencies": {
+        "@dbp-toolkit/auth": "^0.3.0",
+        "@dbp-toolkit/common": "^0.3.0",
+        "@dbp-toolkit/file-handling": "^0.3.0",
+        "@digital-blueprint/esign-app": "^2.6.2",
+        "@mdi/js": "^7.4.47",
+        "@nextcloud/auth": "^2.0.0",
+        "@nextcloud/dialogs": "^7.0.0",
+        "@nextcloud/initial-state": "^3.0.0",
+        "@nextcloud/l10n": "^3.0.0",
+        "@nextcloud/router": "^3.0.0",
+        "@webcomponents/scoped-custom-element-registry": "^0.0.11",
+        "lit": "^3.0.0"
+    },
+    "devDependencies": {
+        "@dbp-toolkit/dev-utils": "^0.1.0",
+        "npm-run-all2": "^9.0.3",
+        "oxlint": "^1.79.0",
+        "oxlint-tsgolint": "^7.0.2001",
+        "prettier": "^3.0.0",
+        "rolldown": "1.3.3",
+        "rollup-plugin-license": "^3.7.2",
+        "typescript": "^7.0"
+    },
+    "scripts": {
+        "build": "rolldown -c rolldown.config.js",
+        "watch": "rolldown -c rolldown.config.js --watch",
+        "fix": "run-s oxlint:fix prettier:fix",
+        "check": "run-p oxlint prettier",
+        "oxlint": "oxlint src",
+        "oxlint:fix": "oxlint src --fix",
+        "prettier": "prettier \"**/*.{js,json,md,yaml,yml}\" --check",
+        "prettier:fix": "prettier \"**/*.{js,json,md,yaml,yml}\" --write",
+        "tsc": "tsc -p tsconfig.json"
+    }
+}

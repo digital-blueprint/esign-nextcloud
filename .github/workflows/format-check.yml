@@ -1,0 +1,29 @@
+name: 📄 Check formatting
+
+on:
+  workflow_call:
+  push:
+    branches-ignore:
+      - release
+    tags-ignore:
+      - "*"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  format-check:
+    name: 📄 Check code formatting
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 🧰 Checkout code
+        uses: actions/checkout@v7
+      - name: ⚙️ Install Nix
+        uses: cachix/install-nix-action@v32
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+      - name: 🔧 Install devenv.sh
+        run: nix profile add nixpkgs#devenv
+      - name: 🌳 Format code
+        run: devenv shell "composer install && npm ci && just format"

@@ -1,0 +1,22 @@
+{
+    "extends": ["config:base", "group:allNonMajor", "schedule:weekends"],
+    "ignorePresets": [":prHourlyLimit2"],
+    "rangeStrategy": "update-lockfile",
+    "postUpdateOptions": ["npmDedupe"],
+    "lockFileMaintenance": {
+        "enabled": true
+    },
+    "internalChecksFilter": "strict",
+    "minimumReleaseAge": "5 days",
+    "packageRules": [
+        {
+            "matchUpdateTypes": ["lockFileMaintenance"],
+            "minimumReleaseAge": null
+        },
+        {
+            "description": "Keep the Nextcloud API stubs in sync with the minimum supported Nextcloud version",
+            "matchPackageNames": ["nextcloud/ocp"],
+            "enabled": false
+        }
+    ]
+}

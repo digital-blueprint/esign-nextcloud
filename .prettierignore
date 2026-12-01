@@ -1,0 +1,9 @@
+node_modules/
+/js/
+/l10n/
+/vendor/
+/build/
+/.devenv/
+/.direnv/
+composer.lock
+package-lock.json

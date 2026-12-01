@@ -1,0 +1,12 @@
+# Literal top-level runtime paths included in signed CI releases.
+# "js" is the frontend build output (npm ci && npm run build).
+appinfo
+css
+img
+js
+l10n
+lib
+templates
+COPYING
+README.md
+CHANGELOG.md

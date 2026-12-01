@@ -1,0 +1,37 @@
+name: "nextcloud-esign"
+
+services:
+  app:
+    build: .
+    ports:
+      - 8084:80
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=admin
+      - SQLITE_DATABASE=mydb
+      - NEXTCLOUD_TRUSTED_DOMAINS=localhost 127.0.0.1
+      # eSign settings, applied on every start if set (override them in docker/.env)
+      - ESIGN_ENTRY_POINT_URL=${ESIGN_ENTRY_POINT_URL:-https://api-dev.tugraz.at}
+      - ESIGN_KEYCLOAK_URL=${ESIGN_KEYCLOAK_URL:-https://auth-dev.tugraz.at/auth}
+      - ESIGN_KEYCLOAK_REALM=${ESIGN_KEYCLOAK_REALM:-tugraz-vpu}
+      - ESIGN_KEYCLOAK_CLIENT_ID=${ESIGN_KEYCLOAK_CLIENT_ID:-auth-dev-mw-frontend-local}
+      - ESIGN_FRAME_ORIGINS=${ESIGN_FRAME_ORIGINS:-https://service.a-trust.at,https://sig-dev.tugraz.at}
+    volumes:
+      - nextcloud:/var/www/html
+      - ..:/var/www/html/custom_apps/esign
+      - ./hooks/before-starting:/docker-entrypoint-hooks.d/before-starting
+      - ./nextcloud/certificates:/var/www/.nextcloud/certificates
+      - ./nextcloud/sign-app.sh:/var/www/sign-app.sh
+
+  # https://github.com/coleifer/sqlite-web
+  sqlite-web:
+    image: ghcr.io/coleifer/sqlite-web:latest
+    ports:
+      - 8085:8080
+    volumes:
+      - nextcloud:/nextcloud
+    environment:
+      - SQLITE_DATABASE=/nextcloud/data/mydb.db
+
+volumes:
+  nextcloud:

@@ -1,0 +1,122 @@
+# eSign for Nextcloud
+
+[![🧪 Test](https://github.com/digital-blueprint/esign-nextcloud/actions/workflows/test.yml/badge.svg)](https://github.com/digital-blueprint/esign-nextcloud/actions/workflows/test.yml)
+
+A Nextcloud app that brings the activities of the
+[digital blueprint eSign application](https://github.com/digital-blueprint/esign-app) into Nextcloud.
+
+- All eSign activities are shown in the app navigation on the left
+- PDF documents are picked directly from the Nextcloud files with the native Nextcloud file picker
+  ("Upload from device" is still possible)
+- Signed documents are saved to a Nextcloud folder of your choice (or downloaded)
+- The language of the activities follows the Nextcloud language setting of the user
+- The login to the eSign service is done with Keycloak, an existing single sign-on session
+  (for example if Nextcloud itself uses the same Keycloak) is reused automatically
+- Notifications of the activities are shown as Nextcloud toasts and the activities use the
+  Nextcloud theme (including the dark theme)
+
+## How it works
+
+The eSign app is installed from npm (`@digital-blueprint/esign-app`) and its activities are
+bundled from source together with a special app shell (`src/shell.js`) with
+[rolldown](https://rolldown.rs/) into `js/`.
+
+- **App shell** (`src/shell.js`): Replaces the `AppShell` of the dbp toolkit. It renders the
+  Nextcloud navigation and the active activity, does the routing (`/apps/esign/<activity>`),
+  is the dbp provider root for the activities (`lang`, `entry-point-url`, `auth`, ...) and handles
+  the Keycloak login with `dbp-auth-keycloak`.
+- **Activities** (`src/activities.js`): The list of eSign activities shown in the navigation,
+  their metadata (names, descriptions) comes from the eSign npm package.
+- **File handling** (`src/file-handling.js`): Replaces the dialogs of `dbp-file-source` and
+  `dbp-file-sink` of the toolkit with the native Nextcloud file picker (`@nextcloud/dialogs`).
+  The files are read and written with WebDAV using the Nextcloud session of the user, so
+  no [webapppassword](https://github.com/digital-blueprint/webapppassword) is needed.
+- **Language**: The Nextcloud language of the user is mapped to a language supported by the
+  activities (`de` or `en`) in `PageController`.
+- **Backend** (`lib/`): Serves the page with a Content-Security-Policy that allows the
+  configured eSign API, Keycloak and signing services, and stores the admin settings.
+
+## Configuration
+
+An admin needs to configure the app in the admin settings (_Administration settings_ ➜ _eSign_)
+or with `occ`:
+
+| Setting                | `occ config:app:set esign …` | Description                                                  |
+| ---------------------- | ---------------------------- | ------------------------------------------------------------ |
+| eSign API URL          | `entry_point_url`            | URL of the Relay API server with the eSign API               |
+| Keycloak URL           | `keycloak_url`               | e.g. `https://auth.example.com/auth`                         |
+| Realm                  | `keycloak_realm`             | Keycloak realm                                               |
+| Client ID              | `keycloak_client_id`         | Public Keycloak client                                       |
+| Allowed iframe origins | `frame_origins`              | Comma separated, e.g. the A-Trust security layer or PDF-AS   |
+| Annotations            | `enable_annotations`         | `1` or `0`                                                   |
+| Hidden activities      | `hidden_activities`          | Comma separated routing names, e.g. `signature-verification` |
+
+The Keycloak client needs to be a public client that allows the Nextcloud origin as web origin
+and `https://<your-nextcloud>/*` as redirect URI.
+
+## Development
+
+You need [devenv](https://devenv.sh/) and [direnv](https://direnv.net/), see `just --list`
+for all recipes.
+
+```bash
+# install the npm and composer dependencies
+just install
+
+# build the frontend into js/ on changes
+just watch
+
+# start the Nextcloud development environment at http://localhost:8084 (admin/admin)
+just up
+
+# or open a terminal session with all of the above
+just term
+```
+
+See [docker/README.md](docker/README.md) for the development environment and the eSign settings
+it uses.
+
+### Updating the eSign app
+
+```bash
+just update-esign-app
+```
+
+New activities of the eSign app need to be added to `src/activities.js`.
+
+### Linting and tests
+
+```bash
+# PHP (php-cs-fixer, phpstan, psalm), JavaScript (oxlint, prettier) and translation checks
+just lint
+
+# Fix linting issues
+just fix
+
+# Format all files with the pre-commit hooks
+just format
+
+# PHP unit tests
+just test
+
+# NixOS VM tests with Nextcloud 32 to 35
+just vm-test
+```
+
+### Translations
+
+The app uses the Nextcloud translation system. `l10n/de.json` is edited by hand, `just l10n`
+checks that all strings in `src/`, `lib/` and `templates/` are translated and generates the
+other files in `l10n/`.
+
+## Releases
+
+The version is in `appinfo/info.xml` (CalVer `YY.M.patch`), it needs a matching section in
+`CHANGELOG.md`. Pushing to the `release` branch validates, tests, builds and signs the app and
+publishes it to GitHub releases and the Nextcloud App Store
+(see [.github/workflows/create_release.yml](.github/workflows/create_release.yml)).
+
+```bash
+# Check the release inputs locally
+just release-check
+```

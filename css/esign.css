@@ -1,0 +1,237 @@
+/*
+ * Styles of the eSign app shell, rendered into the light DOM of #content.
+ * The eSign activities use shadow DOM and are themed with the --dbp-override-* variables,
+ * which are mapped to the Nextcloud theme (including the dark theme) here.
+ */
+
+dbp-esign-nextcloud-shell {
+    display: contents;
+
+    --dbp-override-background: var(--color-main-background);
+    --dbp-override-content: var(--color-main-text);
+    --dbp-override-border: 1px solid var(--color-border-maxcontrast);
+    --dbp-override-border-radius: var(--border-radius-element, var(--border-radius-large));
+    --dbp-override-primary: var(--color-primary-element);
+    --dbp-override-on-primary-surface: var(--color-primary-element-text);
+    --dbp-override-secondary: var(--color-main-text);
+    --dbp-override-secondary-surface: var(--color-main-background);
+    --dbp-override-on-secondary-surface: var(--color-main-text);
+    --dbp-override-secondary-surface-border-color: var(--color-border-maxcontrast);
+    --dbp-override-muted: var(--color-text-maxcontrast);
+    --dbp-override-selected: var(--color-primary-element-light);
+    --dbp-override-on-selected-surface: var(--color-primary-element-light-text);
+    --dbp-override-accent: var(--color-primary-element);
+    --dbp-override-info: var(--color-info, var(--color-primary-element));
+    --dbp-override-success: var(--color-success);
+    --dbp-override-success-surface: var(--color-success);
+    --dbp-override-on-success-surface: var(--color-primary-element-text);
+    --dbp-override-warning: var(--color-warning);
+    --dbp-override-warning-surface: var(--color-warning);
+    --dbp-override-on-warning-surface: var(--color-main-text);
+    --dbp-override-danger: var(--color-error);
+    --dbp-override-hover-background-color: var(--color-background-hover);
+    --dbp-override-hover-color: var(--color-main-text);
+}
+
+/* Navigation */
+
+#app-navigation.esign-navigation {
+    justify-content: space-between;
+}
+
+.esign-navigation__list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding: calc(var(--default-grid-baseline) * 2);
+    list-style: none;
+}
+
+.esign-navigation__list a,
+#app-navigation .esign-login-button,
+.esign-login-status {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: var(--default-clickable-area);
+    margin: 0;
+    padding: 0 calc(var(--default-grid-baseline) * 2) 0 0;
+    border: none;
+    border-radius: var(--border-radius-element, var(--border-radius-large));
+    background-color: transparent;
+    color: var(--color-main-text);
+    font-weight: normal;
+    text-align: start;
+}
+
+.esign-navigation__list a:hover,
+.esign-navigation__list a:focus-visible,
+#app-navigation .esign-login-button:hover,
+#app-navigation .esign-login-button:focus-visible {
+    background-color: var(--color-background-hover);
+}
+
+.esign-navigation__list a:focus-visible,
+#app-navigation .esign-login-button:focus-visible {
+    outline: 2px solid var(--color-main-text);
+    box-shadow: 0 0 0 4px var(--color-main-background);
+}
+
+.esign-navigation__list a.active {
+    background-color: var(--color-primary-element);
+    color: var(--color-primary-element-text);
+    font-weight: bold;
+}
+
+.esign-navigation__icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--default-clickable-area);
+    height: var(--default-clickable-area);
+}
+
+.esign-navigation__icon svg,
+.esign-content svg {
+    fill: currentColor;
+}
+
+.esign-navigation__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.esign-navigation__footer {
+    padding: calc(var(--default-grid-baseline) * 2);
+}
+
+#app-navigation .esign-login-button {
+    cursor: pointer;
+}
+
+.esign-login-status {
+    color: var(--color-text-maxcontrast);
+}
+
+/* Content */
+
+#app-content.esign-content {
+    display: flex;
+    flex-direction: column;
+    padding: 0 calc(var(--default-grid-baseline) * 4) calc(var(--default-grid-baseline) * 4);
+}
+
+.esign-content__header {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--default-grid-baseline) * 2);
+    padding-top: calc(var(--default-grid-baseline) * 2);
+    /* leave space for the app navigation toggle of Nextcloud on small screens */
+    padding-inline-start: calc(var(--default-clickable-area) + var(--default-grid-baseline));
+}
+
+.esign-content__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: var(--default-clickable-area);
+}
+
+.esign-content__description {
+    margin: 0 0 calc(var(--default-grid-baseline) * 4);
+    color: var(--color-text-maxcontrast);
+}
+
+#app-content .esign-navigation-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--default-clickable-area);
+    height: var(--default-clickable-area);
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--border-radius-element, 50%);
+    background-color: transparent;
+    color: var(--color-main-text);
+}
+
+#app-content .esign-navigation-toggle:hover {
+    background-color: var(--color-background-hover);
+}
+
+.esign-activity {
+    flex-grow: 1;
+}
+
+.esign-loading {
+    display: flex;
+    justify-content: center;
+    padding: 50px 0;
+}
+
+.esign-empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 600px;
+    margin: 15vh auto 0;
+    text-align: center;
+}
+
+.esign-empty-content__icon svg {
+    width: 64px;
+    height: 64px;
+    opacity: 0.4;
+}
+
+.esign-empty-content h2 {
+    margin: calc(var(--default-grid-baseline) * 2) 0;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.esign-empty-content .button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--default-grid-baseline);
+    margin-top: calc(var(--default-grid-baseline) * 4);
+}
+
+/* Small screens: the navigation becomes an overlay that can be toggled */
+
+@media only screen and (width < 1024px) {
+    .esign-content__header {
+        padding-inline-start: 0;
+    }
+
+    #app-content .esign-navigation-toggle {
+        display: flex;
+    }
+
+    #app-navigation.esign-navigation {
+        position: absolute;
+        z-index: 1001;
+        top: 0;
+        bottom: 0;
+        inset-inline-start: 0;
+        height: 100%;
+        transform: translateX(-100%);
+        transition: transform var(--animation-quick, 100ms) ease-in-out;
+        box-shadow: 0 0 10px var(--color-box-shadow);
+        visibility: hidden;
+    }
+
+    body[dir='rtl'] #app-navigation.esign-navigation {
+        transform: translateX(100%);
+    }
+
+    #app-navigation.esign-navigation.esign-navigation--open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+}

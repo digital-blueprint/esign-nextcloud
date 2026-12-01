@@ -1,0 +1,88 @@
+# Use `just <recipe>` to run a recipe
+# https://just.systems/man/en/
+
+# By default, run the `--list` command
+default:
+    @just --list
+
+# Variables
+# Try to use "docker compose" and fall back to "docker-compose" if not available
+
+dockerComposeCommand := `docker compose > /dev/null && echo docker compose || echo docker-compose`
+containerName := "nextcloud-esign-app-1"
+volumeName := "nextcloud-esign_nextcloud"
+
+# Aliases
+
+alias remove-volumes := reset
+
+# Build the docker image
+build:
+    {{ dockerComposeCommand }} build
+
+# Start the Nextcloud container in the background
+up:
+    {{ dockerComposeCommand }} up -d
+
+# Stop the containers
+down:
+    {{ dockerComposeCommand }} down
+
+# Fetch the database from the container
+fetch-db:
+    {{ dockerComposeCommand }} run --rm app su -c "cp data/mydb.db custom_apps/esign" www-data
+
+# Push the database to the container
+push-db:
+    {{ dockerComposeCommand }} run --rm app su -c "cp custom_apps/esign/mydb.db* data" www-data
+
+# Open a shell in the container
+bash:
+    {{ dockerComposeCommand }} run --rm app su -c "bash" www-data
+
+# Open a shell in the container as root
+bash-root:
+    {{ dockerComposeCommand }} run --rm app bash
+
+# Run a sidecar container with more debugging tools
+slim-shell:
+    slim debug --target {{ containerName }}
+
+# Run an occ command in the running container, e.g. `just occ config:list esign`
+occ +args:
+    {{ dockerComposeCommand }} exec -T -u www-data app php occ {{ args }}
+
+# Run pending migrations using the currently installed Nextcloud version
+upgrade:
+    {{ dockerComposeCommand }} up -d app
+    {{ dockerComposeCommand }} exec -T -u www-data app php occ upgrade
+
+# Show Nextcloud installation status, including pending database upgrades
+upgrade-status:
+    {{ dockerComposeCommand }} up -d app
+    {{ dockerComposeCommand }} exec -T -u www-data app php occ status
+
+# Turn off maintenance mode
+maintenance-mode-off:
+    {{ dockerComposeCommand }} run --rm app su -c "./occ maintenance:mode --off" www-data
+
+# Run the app signing command for Nextcloud
+sign-app:
+    {{ dockerComposeCommand }} run --rm app ../sign-app.sh
+
+# Show Nextcloud logs
+show-log:
+    {{ dockerComposeCommand }} run --rm app tail -f /var/www/html/data/nextcloud.log
+
+# Remove the docker volume
+reset:
+    {{ dockerComposeCommand }} down
+    docker volume rm {{ volumeName }}
+
+# Open a browser with the app
+open-browser-app:
+    xdg-open http://localhost:8084/index.php/apps/esign/
+
+# Open a browser with sqlite-web
+open-browser-sqlite:
+    xdg-open http://localhost:8085

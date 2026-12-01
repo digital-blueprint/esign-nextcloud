@@ -1,0 +1,28 @@
+.idea
+.vscode
+/vendor
+/node_modules
+# Frontend build output, built in CI for releases
+/js
+/build
+*.phar
+*.gz
+*.db*
+/*.cache
+.phpunit.cache
+docker/nextcloud/certificates/esign.*
+docker/.env
+.shared
+__pycache__/
+release-notes.md
+
+# Devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml

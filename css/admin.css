@@ -1,0 +1,38 @@
+.esign-admin .esign-admin__field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 600px;
+    margin-bottom: calc(var(--default-grid-baseline) * 4);
+}
+
+.esign-admin .esign-admin__field input[type='url'],
+.esign-admin .esign-admin__field input[type='text'],
+.esign-admin .esign-admin__field textarea {
+    width: 100%;
+}
+
+.esign-admin .esign-admin__field label {
+    font-weight: bold;
+}
+
+.esign-admin .esign-admin__field input.checkbox + label {
+    font-weight: normal;
+}
+
+.esign-admin fieldset.esign-admin__field {
+    border: none;
+    padding: 0;
+}
+
+.esign-admin legend {
+    font-weight: bold;
+}
+
+.esign-admin .esign-admin__hint {
+    color: var(--color-text-maxcontrast);
+}
+
+.esign-admin code {
+    word-break: break-all;
+}
