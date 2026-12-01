@@ -8,7 +8,7 @@
         "noImplicitAny": false,
         "strictFunctionTypes": false,
         "useUnknownInCatchVariables": false,
-        "maxNodeModuleJsDepth": 3,
+        "maxNodeModuleJsDepth": 8,
         "resolveJsonModule": true,
         "module": "esnext",
         "moduleResolution": "bundler",
