@@ -15,6 +15,8 @@ A Nextcloud app that brings the activities of the
 - Notifications of the activities are shown as Nextcloud toasts and the activities use the
   Nextcloud theme (including the dark theme)
 
+See the [screenshot gallery](docs/screenshots/README.md) for all three activities and their dialogs.
+
 ## How it works
 
 The eSign app is installed from npm (`@digital-blueprint/esign-app`) and its activities are
@@ -29,8 +31,7 @@ bundled from source together with a special app shell (`src/shell.js`) with
   their metadata (names, descriptions) comes from the eSign npm package.
 - **File handling** (`src/file-handling.js`): Replaces the dialogs of `dbp-file-source` and
   `dbp-file-sink` of the toolkit with the native Nextcloud file picker (`@nextcloud/dialogs`).
-  The files are read and written with WebDAV using the Nextcloud session of the user, so
-  no [webapppassword](https://github.com/digital-blueprint/webapppassword) is needed.
+  Files are read and written over WebDAV using the current Nextcloud session.
 - **Language**: The Nextcloud language of the user is mapped to a language supported by the
   activities (`de` or `en`) in `PageController`.
 - **Backend** (`lib/`): Serves the page with a Content-Security-Policy that allows the
@@ -83,6 +84,30 @@ just update-esign-app
 ```
 
 New activities of the eSign app need to be added to `src/activities.js`.
+
+### Regenerate showcase screenshots
+
+From the development shell, run:
+
+```bash
+just screenshots # All activities and dialogs, plus admin settings
+just screenshot  # Admin settings only
+```
+
+The recipes start the local Nextcloud container and write WebP images to
+[`docs/screenshots/`](docs/screenshots/). The showcase covers personal signing, official signing,
+and signature verification. It also shows the Nextcloud file and folder pickers, the device upload
+and download dialogs, PDF preview, signature placement, annotations, and a simulated personal
+signing approval.
+
+Only a local Nextcloud login is needed (`admin` / `admin` by default). The browser uses fictional
+files and mocked signing responses; it does not contact Keycloak or create digital signatures.
+The admin screenshot fills in example values without saving them.
+
+To capture only the activities and dialogs, run `python3 scripts/screenshots.py --demo-only`
+against a running development instance with a built frontend. The script accepts
+`SCREENSHOT_URL`, `SCREENSHOT_USER`, and `SCREENSHOT_PASSWORD` overrides. If Nextcloud needs a
+database upgrade, run `just upgrade` first.
 
 ### Linting and tests
 

@@ -57,6 +57,18 @@ upgrade:
 upgrade-status:
     just --justfile docker/justfile upgrade-status
 
+# Regenerate all eSign documentation screenshots with fictional data
+[group('dev')]
+screenshots: build
+    docker compose -f docker/docker-compose.yml up -d app
+    python3 scripts/screenshots.py
+
+# Regenerate only the admin settings screenshot
+[group('dev')]
+screenshot: build
+    docker compose -f docker/docker-compose.yml up -d app
+    python3 scripts/screenshots.py --admin-only
+
 # Open the app in the local Docker instance
 [group('dev')]
 open-browser:

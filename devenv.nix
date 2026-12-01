@@ -9,8 +9,12 @@
   # https://devenv.sh/packages/
   packages = with pkgs; [
     libxml2 # for xmllint
-    python3 # for the release scripts
+    (python3.withPackages (ps: [ ps.playwright ]))
+    playwright-driver.browsers
+    libwebp # for cwebp
   ];
+
+  env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
 
   # https://devenv.sh/supported-languages/javascript/
   languages.javascript.package = pkgs.nodejs_24;
