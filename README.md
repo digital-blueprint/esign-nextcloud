@@ -15,6 +15,8 @@ A Nextcloud app that brings the activities of the
 - Notifications of the activities are shown as Nextcloud toasts and the activities use the
   Nextcloud theme (including the dark theme)
 
+![Personal signing in Nextcloud with a PDF queued for signing](docs/screenshots/qualified.webp)
+
 See the [screenshot gallery](docs/screenshots/README.md) for all three activities and their dialogs.
 
 ## How it works
