@@ -1,0 +1,72 @@
+name: 📦 Publish main preview
+
+on:
+  workflow_run:
+    workflows: ["🧪 Test"]
+    types: [completed]
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Publish unsigned GitHub prerelease
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: continuous-preview
+      cancel-in-progress: false
+    env:
+      PREVIEW_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.PREVIEW_SHA }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: frontend-${{ env.PREVIEW_SHA }}
+          path: js
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Package unsigned app
+        shell: bash
+        run: |
+          python3 scripts/check-release.py --allow-unreleased --require-build
+          grep -Ev '^($|#)' release-files.txt |
+            tar --create --gzip --file "$RUNNER_TEMP/esign-preview.tar.gz" \
+              --exclude='appinfo/signature.json' --exclude='js/*.map' \
+              --transform='s,^,esign/,' --files-from=-
+      - name: Update continuous prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)
+          if [[ "$main_sha" != "$PREVIEW_SHA" ]]; then
+            echo "Skipping preview: this commit is no longer the tip of main."
+            exit 0
+          fi
+
+          tag=continuous
+          archive="$RUNNER_TEMP/esign-preview.tar.gz"
+          notes="Unsigned preview of commit ${PREVIEW_SHA}. Download esign-preview.tar.gz for manual installation in Nextcloud. Not published to the Nextcloud App Store."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$archive" --clobber
+            gh release edit "$tag" --title "Continuous build" --notes "$notes" \
+              --target "$PREVIEW_SHA" --draft=false --prerelease --latest=false
+            # Editing a release does not move an existing Git tag.
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${tag}" \
+              -f sha="$PREVIEW_SHA" -F force=true >/dev/null
+          else
+            gh release create "$tag" "$archive" --target "$PREVIEW_SHA" \
+              --title "Continuous build" --notes "$notes" --prerelease --latest=false
+          fi

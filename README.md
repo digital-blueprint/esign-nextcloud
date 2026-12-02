@@ -138,6 +138,27 @@ other files in `l10n/`.
 
 ## Releases
 
+When the tip of `main` passes the test workflow, it updates the unsigned
+[continuous prerelease](https://github.com/digital-blueprint/esign-nextcloud/releases/tag/continuous).
+The `esign-preview.tar.gz` download URL stays the same across builds. Use that archive, not
+the GitHub source archive: it includes the built frontend, so Node.js is not needed on the
+server. Previews are not published to the Nextcloud App Store.
+
+From the Nextcloud root (the directory containing `occ`), first move any existing `esign`
+checkout out of the apps directory, then run:
+
+```bash
+archive=$(mktemp)
+curl -fL --retry 3 -o "$archive" \
+  "https://github.com/digital-blueprint/esign-nextcloud/releases/download/continuous/esign-preview.tar.gz" &&
+  tar -xzf "$archive" -C apps &&
+  rm "$archive" &&
+  sudo -u www-data php occ app:enable esign
+```
+
+Replace `apps` with `custom_apps` if that's your Nextcloud apps directory, and `www-data` with
+the user Nextcloud runs as.
+
 The version is in `appinfo/info.xml` (CalVer `YY.M.patch`), it needs a matching section in
 `CHANGELOG.md`. Pushing to the `release` branch validates, tests, builds and signs the app and
 publishes it to GitHub releases and the Nextcloud App Store
