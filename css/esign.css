@@ -28,7 +28,9 @@ dbp-esign-nextcloud-shell {
     --dbp-override-warning: var(--color-warning);
     --dbp-override-warning-surface: var(--color-warning);
     --dbp-override-on-warning-surface: var(--color-main-text);
-    --dbp-override-danger: var(--color-error);
+    --dbp-override-danger: var(--color-element-error);
+    --dbp-override-danger-surface: var(--color-error);
+    --dbp-override-on-danger-surface: var(--color-error-text);
     --dbp-override-hover-background-color: var(--color-background-hover);
     --dbp-override-hover-color: var(--color-main-text);
 }
