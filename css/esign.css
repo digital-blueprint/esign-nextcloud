@@ -21,10 +21,12 @@ dbp-esign-nextcloud-shell {
     --dbp-override-selected: var(--color-primary-element-light);
     --dbp-override-on-selected-surface: var(--color-primary-element-light-text);
     --dbp-override-accent: var(--color-primary-element);
-    --dbp-override-info: var(--color-info, var(--color-primary-element));
-    --dbp-override-success: var(--color-success);
+    --dbp-override-info: var(--color-element-info);
+    --dbp-override-info-surface: var(--color-info);
+    --dbp-override-on-info-surface: var(--color-info-text);
+    --dbp-override-success: var(--color-element-success);
     --dbp-override-success-surface: var(--color-success);
-    --dbp-override-on-success-surface: var(--color-primary-element-text);
+    --dbp-override-on-success-surface: var(--color-success-text);
     --dbp-override-warning: var(--color-warning);
     --dbp-override-warning-surface: var(--color-warning);
     --dbp-override-on-warning-surface: var(--color-main-text);
