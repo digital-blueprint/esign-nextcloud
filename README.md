@@ -57,6 +57,10 @@ or with `occ`:
 The Keycloak client needs to be a public client that allows the Nextcloud origin as web origin
 and `https://<your-nextcloud>/*` as redirect URI.
 
+The Relay eSign API must support signing profiles and qualified batch signing. Each signer needs
+access to at least one profile of the appropriate type (qualified for personal signing,
+advanced for official signing).
+
 ## Development
 
 You need [devenv](https://devenv.sh/) and [direnv](https://direnv.net/), see `just --list`

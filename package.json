@@ -16,7 +16,7 @@
         "@dbp-toolkit/auth": "^0.3.0",
         "@dbp-toolkit/common": "^0.3.0",
         "@dbp-toolkit/file-handling": "^0.3.0",
-        "@digital-blueprint/esign-app": "^2.6.2",
+        "@digital-blueprint/esign-app": "^2.7.0",
         "@mdi/js": "^7.4.47",
         "@nextcloud/auth": "^2.0.0",
         "@nextcloud/dialogs": "^7.0.0",

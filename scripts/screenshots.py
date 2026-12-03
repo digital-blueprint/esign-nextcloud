@@ -13,7 +13,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import time
 from urllib.error import URLError
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 from urllib.request import urlopen
 from xml.sax.saxutils import escape
 
@@ -169,6 +169,14 @@ SIGNING_FRAME = """<!doctype html>
 SIGNING_APPROVAL = """document.querySelector('button').addEventListener('click', () => {
     parent.postMessage({type: 'pdf-as-callback', code: 'demo'}, location.origin);
 });"""
+SIGNATURE_PREVIEW = """<svg xmlns="http://www.w3.org/2000/svg" width="520" height="180">
+  <rect width="100%" height="100%" fill="white"/>
+  <g fill="#222" font-family="sans-serif" font-size="30">
+    <text x="20" y="55">Demo signature</text>
+    <text x="20" y="105">Alex Example</text>
+    <text x="20" y="155">Fictional data</text>
+  </g>
+</svg>"""
 
 
 def demo_routing(context: BrowserContext, base: str) -> None:
@@ -212,14 +220,31 @@ def demo_routing(context: BrowserContext, base: str) -> None:
             route.fulfill(response=response, body=html)
         elif path == f"{DEMO}/esign/advancedly-signed-documents" and method == "POST":
             route.fulfill(status=201, json=document)
-        elif path == f"{DEMO}/esign/qualified-signing-requests" and method == "POST":
+        elif path == f"{DEMO}/esign/profiles" and method == "GET":
+            profile_type = parse_qs(url.query).get("type", [""])[0]
+            kind = {"advanced": "official", "qualified": "qualified"}.get(profile_type)
+            profiles = [] if kind is None else [{
+                "identifier": kind,
+                "displayNameEn": f"Demo {kind} profile",
+                "displayNameDe": f"Demo-Profil ({kind})",
+                "language": "en",
+                "invisible": False,
+                "allowAnnotations": True,
+                "allowManualPositioning": True,
+            }]
+            route.fulfill(json={"hydra:member": profiles})
+        elif path in (
+            f"{DEMO}/esign/preview/official",
+            f"{DEMO}/esign/preview/qualified",
+        ) and method in ("GET", "POST"):
+            route.fulfill(content_type="image/svg+xml", body=SIGNATURE_PREVIEW)
+        elif path == f"{DEMO}/esign/qualified-batch-signing-requests" and method == "POST":
             route.fulfill(status=201, json={
-                "@type": "http://schema.org/EntryPoint",
-                "name": REPORT,
+                "identifier": "demo",
                 "url": f"{base}{DEMO}/sign",
             })
-        elif path == f"{DEMO}/esign/qualifiedly-signed-documents/demo" and method == "GET":
-            route.fulfill(json=document)
+        elif path == f"{DEMO}/esign/qualified-batch-signing-results/demo" and method == "GET":
+            route.fulfill(json={"documents": [document]})
         elif path == f"{DEMO}/sign" and method == "GET":
             route.fulfill(content_type="text/html", body=SIGNING_FRAME)
         elif path == f"{DEMO}/approve.js" and method == "GET":
@@ -329,8 +354,8 @@ def capture_activity(page: Page, base: str, kind: str, shots: dict[str, bytes]) 
     row.locator("dbp-esign-annotations-button button").click()
     annotation = modal(activity, "#annotation-view")
     fields = activity.locator("#annotation-view dbp-pdf-annotation-view")
+    fields.get_by_role("button", name="annotation-button-title", exact=True).click()
     fields.locator("#additional-select").select_option(label="Reference number")
-    fields.locator(".insert-button").click()
     fields.locator(".annotation-text-input").fill("DEMO-2026-0042")
     if kind == "qualified":
         shots["pdf-annotations"] = capture(page)
