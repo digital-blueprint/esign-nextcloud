@@ -103,7 +103,12 @@ export default (async () => {
         },
         plugins: [
             await assetPlugin(pkg.name, distDir, {
-                copyTargets: [{src: 'src/silent-check-sso.html', dest: distDir}],
+                copyTargets: [
+                    {
+                        src: require.resolve('@dbp-toolkit/nextcloud/silent-check-sso.html'),
+                        dest: distDir,
+                    },
+                ],
             }),
             injectCssPlugin(),
             production &&

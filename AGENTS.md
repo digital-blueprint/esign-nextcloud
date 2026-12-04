@@ -7,6 +7,8 @@ from npm) with a custom app shell. See `README.md` for the architecture.
 
 - Frontend sources: `src/` (Lit, dbp toolkit, `@nextcloud/*`), built with rolldown into `js/`
   (`npm run build`), `js/` is not committed
+- `external/toolkit` supplies the local `@dbp-toolkit/nextcloud` and `@dbp-toolkit/file-handling`
+  npm packages. Initialize it before installing dependencies (`just install` does this).
 - Backend: `lib/` (PHP, namespace `OCA\Esign`), templates in `templates/`
 - Translations: edit `l10n/de.json` only, then run `just l10n`
 

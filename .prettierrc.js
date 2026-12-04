@@ -1,4 +1,4 @@
-// Same settings as the dbp toolkit (vendor/toolkit/shared/prettierrc.common.js)
+// Same settings as the dbp toolkit (external/toolkit/shared/prettierrc.common.js)
 export default {
     bracketSpacing: false,
     singleQuote: true,

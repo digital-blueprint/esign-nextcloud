@@ -27,45 +27,11 @@
         "The settings could not be saved": "Die Einstellungen konnten nicht gespeichert werden",
         "Settings saved": "Einstellungen gespeichert",
         "Logged in to the eSign service": "Beim eSign-Service angemeldet",
-        "Logged in": "Angemeldet",
         "Log in to the eSign service": "Beim eSign-Service anmelden",
-        "Checking login …": "Anmeldung wird geprüft …",
         "eSign activities": "eSign-Aktivitäten",
         "eSign is not configured yet": "eSign ist noch nicht konfiguriert",
         "An administrator needs to configure the eSign API and the login (Keycloak) settings first.": "Ein*e Administrator*in muss zuerst die eSign-API und den Login (Keycloak) konfigurieren.",
-        "Open the eSign settings": "eSign-Einstellungen öffnen",
-        "The activity could not be loaded": "Die Aktivität konnte nicht geladen werden",
-        "Please reload the page. The app might have been updated.": "Bitte laden Sie die Seite neu. Die App wurde möglicherweise aktualisiert.",
-        "Open navigation": "Navigation öffnen",
-        "Choose files": "Dateien auswählen",
-        "Upload from device": "Vom Gerät hochladen",
-        "_Choose %n file_::_Choose %n files_": [
-            "%n Datei auswählen",
-            "%n Dateien auswählen"
-        ],
-        "Choose": "Auswählen",
-        "The Nextcloud file picker could not be opened": "Die Nextcloud-Dateiauswahl konnte nicht geöffnet werden",
-        "_Loading %n file from Nextcloud …_::_Loading %n files from Nextcloud …_": [
-            "%n Datei wird aus Nextcloud geladen …",
-            "%n Dateien werden aus Nextcloud geladen …"
-        ],
-        "The selected files could not be loaded from Nextcloud": "Die ausgewählten Dateien konnten nicht aus Nextcloud geladen werden",
-        "_Save %n file_::_Save %n files_": [
-            "%n Datei speichern",
-            "%n Dateien speichern"
-        ],
-        "Download instead": "Stattdessen herunterladen",
-        "Save in {folder}": "In {folder} speichern",
-        "Home": "Alle Dateien",
-        "_Saving %n file to Nextcloud …_::_Saving %n files to Nextcloud …_": [
-            "%n Datei wird in Nextcloud gespeichert …",
-            "%n Dateien werden in Nextcloud gespeichert …"
-        ],
-        "_Saved %n file in {folder}_::_Saved %n files in {folder}_": [
-            "%n Datei in {folder} gespeichert",
-            "%n Dateien in {folder} gespeichert"
-        ],
-        "The files could not be saved to Nextcloud": "Die Dateien konnten nicht in Nextcloud gespeichert werden"
+        "Open the eSign settings": "eSign-Einstellungen öffnen"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

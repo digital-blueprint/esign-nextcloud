@@ -6,6 +6,7 @@ Build the frontend first, the app directory is mounted into the container:
 
 ```bash
 # in the app root directory
+git submodule update --init external/toolkit
 npm install
 npm run build # or "npm run watch" while developing
 ```

@@ -21,19 +21,16 @@ See the [screenshot gallery](docs/screenshots/README.md) for all three activitie
 
 ## How it works
 
-The eSign app is installed from npm (`@digital-blueprint/esign-app`) and its activities are
-bundled from source together with a special app shell (`src/shell.js`) with
-[rolldown](https://rolldown.rs/) into `js/`.
+The eSign activities come from `@digital-blueprint/esign-app` on npm. [Rolldown](https://rolldown.rs/)
+bundles them together with `@dbp-toolkit/nextcloud` into `js/`.
 
-- **App shell** (`src/shell.js`): Replaces the `AppShell` of the dbp toolkit. It renders the
-  Nextcloud navigation and the active activity, does the routing (`/apps/esign/<activity>`),
-  is the dbp provider root for the activities (`lang`, `entry-point-url`, `auth`, ...) and handles
-  the Keycloak login with `dbp-auth-keycloak`.
+- **App shell** (`src/esign-main.js`): Configures the Toolkit shell for eSign. The Toolkit provides
+  Nextcloud navigation and routing (`/apps/esign/<activity>`), the dbp provider root, Keycloak
+  sign-in, the theme, and the toast notification bridge.
 - **Activities** (`src/activities.js`): The list of eSign activities shown in the navigation,
   their metadata (names, descriptions) comes from the eSign npm package.
-- **File handling** (`src/file-handling.js`): Replaces the dialogs of `dbp-file-source` and
-  `dbp-file-sink` of the toolkit with the native Nextcloud file picker (`@nextcloud/dialogs`).
-  Files are read and written over WebDAV using the current Nextcloud session.
+- **File handling**: The Toolkit connects its file source and sink to the native Nextcloud file
+  picker. Files are read and written over WebDAV using the current Nextcloud session.
 - **Language**: The Nextcloud language of the user is mapped to a language supported by the
   activities (`de` or `en`) in `PageController`.
 - **Backend** (`lib/`): Serves the page with a Content-Security-Policy that allows the
@@ -67,7 +64,7 @@ You need [devenv](https://devenv.sh/) and [direnv](https://direnv.net/), see `ju
 for all recipes.
 
 ```bash
-# install the npm and composer dependencies
+# initialize the Toolkit submodule and install the npm and Composer dependencies
 just install
 
 # build the frontend into js/ on changes
@@ -82,6 +79,14 @@ just term
 
 See [docker/README.md](docker/README.md) for the development environment and the eSign settings
 it uses.
+
+### Toolkit source checkout
+
+Git submodules live under `external/`, separate from Composer's `vendor/`. To check out the
+pinned Toolkit source before installing with npm directly, run
+`git submodule update --init external/toolkit`. npm installs `@dbp-toolkit/nextcloud` and
+`@dbp-toolkit/file-handling` from that checkout; the submodule itself is not shipped in releases.
+Run `npm ci` again after updating the submodule, then rebuild the frontend.
 
 ### Updating the eSign app
 
@@ -136,9 +141,9 @@ just vm-test
 
 ### Translations
 
-The app uses the Nextcloud translation system. `l10n/de.json` is edited by hand, `just l10n`
-checks that all strings in `src/`, `lib/` and `templates/` are translated and generates the
-other files in `l10n/`.
+eSign-specific strings use the Nextcloud translation system. `l10n/de.json` is edited by hand,
+and `just l10n` checks the strings in `src/`, `lib/` and `templates/` and generates the other
+files in `l10n/`. The Toolkit package provides translations for its shared UI.
 
 ## Releases
 

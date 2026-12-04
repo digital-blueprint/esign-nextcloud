@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: 🧰 Checkout code
         uses: actions/checkout@v7
+        with:
+          submodules: true
       - name: ⚙️ Install Nix
         uses: cachix/install-nix-action@v32
         with:

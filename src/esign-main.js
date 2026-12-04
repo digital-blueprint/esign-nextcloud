@@ -1,35 +1,34 @@
 import '@webcomponents/scoped-custom-element-registry';
 import '@nextcloud/dialogs/style.css';
+import '@dbp-toolkit/nextcloud/style.css';
+import {mountNextcloudApp} from '@dbp-toolkit/nextcloud';
 import {loadState} from '@nextcloud/initial-state';
-import * as commonUtils from '@dbp-toolkit/common/utils';
-import {AuthKeycloak} from '@dbp-toolkit/auth';
-import {installNotificationBridge} from './notifications.js';
-import {APP_ID} from './nextcloud.js';
-import {EsignNextcloudShell} from './shell.js';
+import {generateFilePath} from '@nextcloud/router';
+import {mdiFileSign} from '@mdi/js';
+import {activities} from './activities.js';
+import {APP_ID, t} from './nextcloud.js';
 
-const SHELL_TAG = 'dbp-esign-nextcloud-shell';
-
-/** @type {import('./shell.js').ShellConfig & {enableAnnotations: boolean}} */
+/** @type {Parameters<typeof mountNextcloudApp>[0]['config'] & {enableAnnotations: boolean}} */
 const config = loadState(APP_ID, 'config');
 
-installNotificationBridge();
-
-const shell = document.querySelector(SHELL_TAG);
-if (shell !== null) {
-    // The provider root reads its initial values from its attributes when it gets connected,
-    // so they need to be in place before the custom element gets defined.
-    shell.setAttribute('lang', config.lang);
-    shell.setAttribute('entry-point-url', config.entryPointUrl);
-    // "nextcloud" (webapppassword based picker) is replaced by the native Nextcloud picker
-    shell.setAttribute('file-handling-enabled-targets', 'local');
-    if (config.enableAnnotations) {
-        shell.setAttribute('allow-annotating', '');
-    }
-    /** @type {EsignNextcloudShell} */ (/** @type {unknown} */ (shell)).config = config;
-}
-
-commonUtils.defineCustomElement(
-    'dbp-auth-keycloak',
-    /** @type {CustomElementConstructor} */ (/** @type {unknown} */ (AuthKeycloak)),
-);
-commonUtils.defineCustomElement(SHELL_TAG, EsignNextcloudShell);
+void mountNextcloudApp({
+    appId: APP_ID,
+    shellTag: 'dbp-esign-nextcloud-shell',
+    config,
+    activities,
+    fileDialogs: true,
+    notifications: true,
+    silentCheckSsoUrl: generateFilePath(APP_ID, 'js', 'silent-check-sso.html'),
+    providerAttributes: config.enableAnnotations ? {'allow-annotating': ''} : {},
+    labels: {
+        activities: t('eSign activities'),
+        loggedIn: t('Logged in to the eSign service'),
+        login: t('Log in to the eSign service'),
+        notConfigured: t('eSign is not configured yet'),
+        setupInstructions: t(
+            'An administrator needs to configure the eSign API and the login (Keycloak) settings first.',
+        ),
+        openSettings: t('Open the eSign settings'),
+    },
+    icon: mdiFileSign,
+});

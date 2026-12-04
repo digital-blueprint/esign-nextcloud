@@ -29,6 +29,7 @@ term: term-kill term-run
 # Install the npm and composer dependencies
 [group('dev')]
 install:
+    git submodule update --init -- external/toolkit
     npm install
     composer install
 

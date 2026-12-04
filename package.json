@@ -13,9 +13,8 @@
         "node": ">=24.15.0"
     },
     "dependencies": {
-        "@dbp-toolkit/auth": "^0.3.0",
-        "@dbp-toolkit/common": "^0.3.0",
-        "@dbp-toolkit/file-handling": "^0.3.0",
+        "@dbp-toolkit/file-handling": "file:external/toolkit/packages/file-handling",
+        "@dbp-toolkit/nextcloud": "file:external/toolkit/packages/nextcloud",
         "@digital-blueprint/esign-app": "^2.7.0",
         "@mdi/js": "^7.4.47",
         "@nextcloud/auth": "^2.0.0",
@@ -23,8 +22,7 @@
         "@nextcloud/initial-state": "^3.0.0",
         "@nextcloud/l10n": "^3.0.0",
         "@nextcloud/router": "^3.0.0",
-        "@webcomponents/scoped-custom-element-registry": "^0.0.11",
-        "lit": "^3.0.0"
+        "@webcomponents/scoped-custom-element-registry": "^0.0.11"
     },
     "devDependencies": {
         "@dbp-toolkit/dev-utils": "^0.1.0",

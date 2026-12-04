@@ -4,7 +4,8 @@ import {showError, showSuccess} from '@nextcloud/dialogs/toast';
 import {loadState} from '@nextcloud/initial-state';
 import {getLanguage} from '@nextcloud/l10n';
 import {generateUrl} from '@nextcloud/router';
-import {activities, getMetadataText} from './activities.js';
+import {getMetadataText} from '@dbp-toolkit/nextcloud';
+import {activities} from './activities.js';
 import {APP_ID, t} from './nextcloud.js';
 
 /**
