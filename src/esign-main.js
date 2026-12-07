@@ -1,5 +1,4 @@
 import '@webcomponents/scoped-custom-element-registry';
-import '@nextcloud/dialogs/style.css';
 import '@dbp-toolkit/nextcloud/style.css';
 import {mountNextcloudApp} from '@dbp-toolkit/nextcloud';
 import {loadState} from '@nextcloud/initial-state';
