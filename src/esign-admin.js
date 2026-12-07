@@ -1,4 +1,3 @@
-import '@nextcloud/dialogs/style.css';
 import {getRequestToken} from '@nextcloud/auth';
 import {showError, showSuccess} from '@nextcloud/dialogs/toast';
 import {loadState} from '@nextcloud/initial-state';
