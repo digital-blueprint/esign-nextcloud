@@ -12,6 +12,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -32,6 +33,7 @@ class PageController extends Controller {
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
 		private IURLGenerator $urlGenerator,
+		private IConfig $systemConfig,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -50,6 +52,7 @@ class PageController extends Controller {
 
 		$response = new TemplateResponse(Application::APP_ID, 'main');
 		$response->setContentSecurityPolicy($this->cspFactory->create());
+		$response->addHeader('Cache-Control', 'no-store');
 
 		return $response;
 	}
@@ -70,18 +73,38 @@ class PageController extends Controller {
 	private function getShellConfig(): array {
 		$user = $this->userSession->getUser();
 		$isAdmin = $user !== null && $this->groupManager->isAdmin($user->getUID());
+		$standalone = $this->systemConfig->getSystemValueBool('esign_standalone', false);
+		$secret = $standalone ? $this->systemConfig->getSystemValueString('esign_standalone_secret', '') : '';
+		$sessionAuth = null;
+		if ($user !== null && strlen($secret) >= 32) {
+			$claims = base64_encode(json_encode([
+				'uid' => $user->getUID(),
+				'exp' => time() + 3600,
+				'sign' => $this->groupManager->isInGroup($user->getUID(), 'esign-signers'),
+			], JSON_THROW_ON_ERROR));
+			$sessionAuth = [
+				'login-status' => 'logged-in',
+				'user-id' => $user->getUID(),
+				'user-full-name' => $user->getDisplayName(),
+				'token' => $claims . '.' . hash_hmac('sha256', $claims, $secret),
+			];
+		}
 
 		return [
 			'lang' => self::mapLanguage($this->l10nFactory->findLanguage(Application::APP_ID)),
-			'entryPointUrl' => $this->config->getEntryPointUrl(),
-			'keycloak' => $this->config->hasKeycloakConfig() ? [
+			'entryPointUrl' => $standalone
+				? rtrim($this->urlGenerator->getWebroot(), '/') . '/exapps/esign_backend'
+				: $this->config->getEntryPointUrl(),
+			'keycloak' => !$standalone && $this->config->hasKeycloakConfig() ? [
 				'url' => $this->config->getKeycloakUrl(),
 				'realm' => $this->config->getKeycloakRealm(),
 				'clientId' => $this->config->getKeycloakClientId(),
 			] : null,
-			'enableAnnotations' => $this->config->isAnnotationsEnabled(),
+			'enableAnnotations' => !$standalone && $this->config->isAnnotationsEnabled(),
+			'standalone' => $standalone,
+			'sessionAuth' => $sessionAuth,
 			'hiddenActivities' => $this->config->getHiddenActivities(),
-			'configured' => $this->config->isConfigured(),
+			'configured' => $standalone ? $sessionAuth !== null : $this->config->isConfigured(),
 			'adminSettingsUrl' => $isAdmin
 				? $this->urlGenerator->linkToRoute('settings.AdminSettings.index', ['section' => Application::APP_ID])
 				: null,

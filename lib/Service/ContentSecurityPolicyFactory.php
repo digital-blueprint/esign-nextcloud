@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Esign\Service;
 
 use OCP\AppFramework\Http\ContentSecurityPolicy;
+use OCP\IConfig;
 
 /**
  * Builds the Content-Security-Policy for the page that hosts the eSign activities
@@ -12,6 +13,7 @@ use OCP\AppFramework\Http\ContentSecurityPolicy;
 class ContentSecurityPolicyFactory {
 	public function __construct(
 		private ConfigService $config,
+		private IConfig $systemConfig,
 	) {
 	}
 
@@ -25,6 +27,9 @@ class ContentSecurityPolicyFactory {
 
 		// The silent Keycloak SSO check is done in an iframe of the app itself
 		$csp->addAllowedFrameDomain("'self'");
+		if ($this->systemConfig->getSystemValueBool('esign_standalone', false)) {
+			return $csp;
+		}
 
 		$entryPointOrigin = ConfigService::getOrigin($this->config->getEntryPointUrl());
 		if ($entryPointOrigin !== null) {

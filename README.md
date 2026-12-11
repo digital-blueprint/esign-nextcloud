@@ -60,6 +60,11 @@ advanced for official signing).
 
 ## Development
 
+To run eSign locally without the TU Graz API or Keycloak, see the
+[standalone ExApp quick start and integrator guide](docs/standalone.md).
+For production architecture trade-offs, see
+[Nextcloud ExApp vs. standalone Relay API](docs/signing-deployment-options.md).
+
 You need [devenv](https://devenv.sh/) and [direnv](https://direnv.net/), see `just --list`
 for all recipes.
 

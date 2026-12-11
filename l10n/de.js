@@ -32,6 +32,9 @@ OC.L10N.register(
         "eSign activities": "eSign-Aktivitäten",
         "eSign is not configured yet": "eSign ist noch nicht konfiguriert",
         "An administrator needs to configure the eSign API and the login (Keycloak) settings first.": "Ein*e Administrator*in muss zuerst die eSign-API und den Login (Keycloak) konfigurieren.",
+        "An administrator needs to configure the standalone eSign backend.": "Ein*e Administrator*in muss das eigenständige eSign-Backend konfigurieren.",
+        "Select a PDF to verify": "PDF zur Prüfung auswählen",
+        "The PDF could not be verified. Reload the page and try again.": "Das PDF konnte nicht geprüft werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
         "Open the eSign settings": "eSign-Einstellungen öffnen"
     },
     "nplurals=2; plural=(n != 1);"

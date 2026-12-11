@@ -12,6 +12,7 @@
 .phpunit.cache
 docker/nextcloud/certificates/esign.*
 docker/.env
+docker/.standalone.env
 .shared
 __pycache__/
 release-notes.md

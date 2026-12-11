@@ -1,0 +1,78 @@
+name: nextcloud-esign-standalone
+
+services:
+  app:
+    build: .
+    environment:
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: admin
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_TRUSTED_DOMAINS: localhost 127.0.0.1 app
+      OVERWRITECLIURL: http://localhost:${ESIGN_DEV_PORT:-8086}
+    volumes:
+      - nextcloud:/var/www/html
+      - ..:/var/www/html/custom_apps/esign:ro
+      - ./hooks/before-starting:/docker-entrypoint-hooks.d/before-starting:ro
+
+  proxy:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:${ESIGN_DEV_PORT:-8086}:80"
+    volumes:
+      - ./standalone.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+      - harp
+
+  harp:
+    image: &harp-image ghcr.io/nextcloud/nextcloud-appapi-harp:release@sha256:4e9e5b5639de8f63b2a60c36ddcbef1888a0cf76e65ab5d864a5076922d93c8e
+    environment:
+      HP_SHARED_KEY: ${ESIGN_HARP_KEY:?Set ESIGN_HARP_KEY}
+      NC_INSTANCE_URL: http://app
+    networks:
+      - default
+      - signing
+    volumes:
+      - harp-certs:/certs
+
+  tunnel:
+    image: *harp-image
+    entrypoint: [sh, /esign-frpc.sh]
+    environment:
+      ESIGN_HARP_KEY: ${ESIGN_HARP_KEY:?Set ESIGN_HARP_KEY}
+    volumes:
+      - harp-certs:/certs:ro
+      - ./standalone.frpc.sh:/esign-frpc.sh:ro
+    networks:
+      - signing
+    depends_on:
+      harp:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  esign_backend:
+    build: ../exapp
+    image: esign-standalone-backend:dev
+    environment:
+      APP_SECRET: ${ESIGN_APP_SECRET:?Set ESIGN_APP_SECRET}
+      APP_PORT: "23000"
+      ESIGN_STANDALONE_SECRET: ${ESIGN_STANDALONE_SECRET:?Set ESIGN_STANDALONE_SECRET}
+      ESIGN_SIMULATE_PERSONAL: "true"
+    networks:
+      - signing
+    mem_limit: 1536m
+    pids_limit: 256
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  nextcloud:
+  harp-certs:
+
+networks:
+  signing:
+    internal: true

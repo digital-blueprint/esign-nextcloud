@@ -1,0 +1,20 @@
+{
+    "id": "esign_backend",
+    "name": "eSign standalone backend",
+    "version": "0.1.0",
+    "port": 23000,
+    "external-app": {
+        "routes": [
+            {
+                "url": "^/esign/(profiles|qualified-batch-signing-results/[0-9a-f]{48}|approval/([0-9a-f]{48}\\.html|approval\\.js))$",
+                "verb": "GET",
+                "access_level": "USER"
+            },
+            {
+                "url": "^/esign/(advancedly-signed-documents|qualified-batch-signing-requests|verify|approval/[0-9a-f]{48}\\.html)$",
+                "verb": "POST",
+                "access_level": "USER"
+            }
+        ]
+    }
+}

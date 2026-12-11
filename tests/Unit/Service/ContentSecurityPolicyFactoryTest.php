@@ -6,14 +6,17 @@ namespace OCA\Esign\Tests\Unit\Service;
 
 use OCA\Esign\Service\ConfigService;
 use OCA\Esign\Service\ContentSecurityPolicyFactory;
+use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 
 class ContentSecurityPolicyFactoryTest extends TestCase {
 	/**
 	 * @return array<string, string>
 	 */
-	private function buildDirectives(ConfigService $config): array {
-		$policy = (new ContentSecurityPolicyFactory($config))->create()->buildPolicy();
+	private function buildDirectives(ConfigService $config, bool $standalone = false): array {
+		$systemConfig = $this->createMock(IConfig::class);
+		$systemConfig->method('getSystemValueBool')->with('esign_standalone', false)->willReturn($standalone);
+		$policy = (new ContentSecurityPolicyFactory($config, $systemConfig))->create()->buildPolicy();
 		$directives = [];
 		foreach (explode(';', $policy) as $directive) {
 			$parts = explode(' ', trim($directive), 2);
@@ -52,6 +55,17 @@ class ContentSecurityPolicyFactoryTest extends TestCase {
 
 		$directives = $this->buildDirectives($config);
 
+		$this->assertSame("'self'", $directives['connect-src']);
+		$this->assertSame("'self'", $directives['frame-src']);
+	}
+
+	public function testStandaloneIgnoresExternalOrigins(): void {
+		$config = $this->createMock(ConfigService::class);
+		$config->expects($this->never())->method('getEntryPointUrl');
+		$config->expects($this->never())->method('getKeycloakUrl');
+		$config->expects($this->never())->method('getFrameOrigins');
+
+		$directives = $this->buildDirectives($config, true);
 		$this->assertSame("'self'", $directives['connect-src']);
 		$this->assertSame("'self'", $directives['frame-src']);
 	}
